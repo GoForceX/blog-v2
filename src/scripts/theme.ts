@@ -24,11 +24,14 @@ function reflect(): void {
   const root = document.firstElementChild;
   root?.setAttribute("data-theme", themeValue);
   root?.classList.toggle("dark", themeValue === DARK);
+  document
+    .querySelector("meta[name='color-scheme']")
+    ?.setAttribute("content", themeValue);
   document.querySelector("#theme-btn")?.setAttribute("aria-label", themeValue);
 
   // Fill <meta name="theme-color"> with the computed background colour so
   // Android's browser chrome matches the page background.
-  const bg = window.getComputedStyle(document.body).backgroundColor;
+  const bg = window.getComputedStyle(document.documentElement).backgroundColor;
   document
     .querySelector("meta[name='theme-color']")
     ?.setAttribute("content", bg);
@@ -54,6 +57,9 @@ document.addEventListener("astro:before-swap", event => {
   const newRoot = newDoc.documentElement;
   newRoot.setAttribute("data-theme", themeValue);
   newRoot.classList.toggle("dark", themeValue === DARK);
+  newDoc
+    .querySelector("meta[name='color-scheme']")
+    ?.setAttribute("content", themeValue);
 
   const color = document
     .querySelector("meta[name='theme-color']")

@@ -25,6 +25,10 @@ import config from "./astro-paper.config";
 export default defineConfig({
   output: "static",
   site: config.site.url,
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "viewport",
+  },
   integrations: [
     mdx(),
     sitemap({
@@ -75,7 +79,7 @@ export default defineConfig({
       fallbacks: ["monospace"],
       weights: [300, 400, 500, 600, 700],
       styles: ["normal", "italic"],
-      formats: ["woff", "ttf"],
+      formats: ["woff2", "woff"],
     },
   ],
   env: {

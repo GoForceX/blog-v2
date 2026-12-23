@@ -48,7 +48,13 @@ const rssHref = getAssetPath("rss.xml");
     <!-- Font -->
     <Font
       cssVariable="--font-google-sans-code"
-      preload={[{ subset: "latin", weight: 400, style: "normal" }]}
+      preload={[
+        { subset: "latin", weight: 400, style: "normal" },
+        { subset: "latin", weight: 400, style: "italic" },
+        { subset: "latin", weight: 500, style: "normal" },
+        { subset: "latin", weight: 600, style: "normal" },
+        { subset: "latin", weight: 700, style: "normal" },
+      ]}
     />
 
     <!-- Primary meta -->
@@ -82,6 +88,7 @@ const rssHref = getAssetPath("rss.xml");
     />
 
     <!-- Filled at runtime by theme.ts to match the current background colour -->
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="" />
 
     <!-- Extra head content injected by child layouts (e.g. JSON-LD, article meta) -->
@@ -97,9 +104,19 @@ const rssHref = getAssetPath("rss.xml");
     }
 
     <!--
-      Inline FOUC-prevention script: sets data-theme on <html> before
-      the browser paints. Runs synchronously, no defer/async.
+      Inline critical theme background + FOUC-prevention script: paints the
+      matching light/dark background immediately before external CSS loads.
     -->
+    <style is:inline>
+      html {
+        background-color: #fdfdfd;
+        color-scheme: light;
+      }
+      html[data-theme="dark"] {
+        background-color: #212737;
+        color-scheme: dark;
+      }
+    </style>
     <script is:inline>
       (function () {
         const stored = localStorage.getItem("theme");
@@ -110,6 +127,9 @@ const rssHref = getAssetPath("rss.xml");
         const root = document.firstElementChild;
         root?.setAttribute("data-theme", theme);
         root?.classList.toggle("dark", theme === "dark");
+        document
+          .querySelector("meta[name='color-scheme']")
+          ?.setAttribute("content", theme);
         // Expose value so theme.ts can skip re-detection.
         window.__theme = { value: theme };
       })();
