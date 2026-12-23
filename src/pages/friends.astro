@@ -1,0 +1,106 @@
+---
+import { getEntry } from "astro:content";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import IconGithub from "@/assets/icons/socials/github.svg";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import Main from "@/components/Main.astro";
+import Footer from "@/components/Footer.astro";
+import config from "@/config";
+
+const page = await getEntry("pages", "friends");
+
+if (!page) {
+  throw new Error(
+    "Missing content entry: `friends.md` or `friends.mdx` in `src/content/pages/`"
+  );
+}
+
+const friends = [
+  {
+    name: "YiNNx",
+    url: "https://just-plain.fun/",
+    github: "https://github.com/YiNNx",
+  },
+  {
+    name: "Hamster5295",
+    url: "https://hamster5295.github.io/",
+    github: "https://github.com/Hamster5295",
+  },
+  {
+    name: "jyi2ya",
+    url: "https://jyi2ya.github.io/",
+    github: "https://github.com/jyi2ya",
+  },
+  {
+    name: "ligen131",
+    url: "https://ligen.life/",
+    github: "https://github.com/ligen131",
+  },
+  {
+    name: "HomeArchbishop",
+    url: "https://buuug.top/",
+    github: "https://github.com/HomeArchbishop",
+  },
+  {
+    name: "Mengbooo",
+    url: "https://bemosite.fun/",
+    github: "https://github.com/Mengbooo",
+  },
+  {
+    name: "晨叶梦春的小屋",
+    url: "https://www.yumeharu.top/",
+  },
+];
+---
+
+<Layout
+  title={`${page.data.title} | ${config.site.title}`}
+  description={page.data.description}
+  ogImage={page.data.ogImage}
+  canonicalURL={page.data.canonicalURL}
+>
+  <Header />
+
+  <Breadcrumb />
+
+  <Main pageTitle={page.data.title} pageDesc={page.data.description}>
+    <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {
+        friends.map(friend => (
+          <li class="border-border bg-muted/20 hover:border-accent flex items-center justify-between gap-3 rounded-lg border p-4 transition-colors">
+            <a
+              href={friend.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group min-w-0 flex-1"
+            >
+              <div class="text-foreground group-hover:text-accent flex items-center gap-1.5 font-semibold transition-colors">
+                <span class="truncate">{friend.name}</span>
+                <IconArrowRight class="size-4 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5" />
+              </div>
+              <div class="text-muted-foreground mt-1 truncate text-sm">
+                {new URL(friend.url).host}
+              </div>
+            </a>
+            {friend.github && (
+              <a
+                href={friend.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${friend.name} on GitHub`}
+                title={`${friend.name} on GitHub`}
+                class="text-muted-foreground hover:text-accent shrink-0 p-1.5 transition-colors"
+              >
+                <IconGithub class="size-5" />
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </Main>
+
+  <Footer />
+</Layout>
