@@ -119,8 +119,59 @@
   }
 
   /* ===== Code Blocks & Syntax Highlighting ===== */
+  .code-block {
+    @apply border-border my-6 overflow-hidden rounded-lg border;
+  }
+
+  .code-block-header {
+    @apply border-border bg-muted/40 flex items-center justify-between border-b px-3.5 py-2;
+  }
+
+  .code-block-meta {
+    @apply flex items-center gap-2.5;
+  }
+
+  .code-block-dots {
+    @apply flex items-center gap-1.5;
+
+    i {
+      @apply bg-muted-foreground/35 block size-2.5 rounded-full;
+    }
+  }
+
+  .code-block-lang {
+    @apply text-muted-foreground font-mono text-xs font-medium tracking-wide;
+  }
+
+  .copy-code {
+    @apply text-muted-foreground hover:text-accent hover:border-accent/50 border-border bg-background/60 inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium transition-colors;
+  }
+
+  .copy-code.is-copied {
+    @apply border-accent text-accent;
+  }
+
   .astro-code {
     @apply outline-border flex border bg-(--shiki-light-bg) text-(--shiki-light) [&_span]:text-(--shiki-light);
+  }
+
+  .code-block .astro-code {
+    @apply my-0 rounded-none border-0 px-4 py-3.5 text-sm leading-relaxed outline-none;
+  }
+
+  .astro-code code {
+    counter-reset: code-line;
+  }
+
+  .astro-code .line::before {
+    counter-increment: code-line;
+    content: counter(code-line);
+    display: inline-block;
+    width: 2rem;
+    margin-right: 1rem;
+    text-align: right;
+    opacity: 0.35;
+    user-select: none;
   }
 
   html[data-theme="dark"] .astro-code {

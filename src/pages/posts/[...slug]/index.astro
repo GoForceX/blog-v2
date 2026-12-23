@@ -236,46 +236,107 @@ const ogImage = ogImageUrl
   addHeadingLinks();
 
   function attachCopyButtons() {
-    const copyButtonLabel = "Copy";
+    const langLabels = {
+      plaintext: "Text",
+      text: "Text",
+      txt: "Text",
+      js: "JavaScript",
+      javascript: "JavaScript",
+      ts: "TypeScript",
+      typescript: "TypeScript",
+      jsx: "JSX",
+      tsx: "TSX",
+      sh: "Shell",
+      bash: "Bash",
+      shell: "Shell",
+      zsh: "Zsh",
+      html: "HTML",
+      css: "CSS",
+      scss: "SCSS",
+      json: "JSON",
+      yaml: "YAML",
+      yml: "YAML",
+      toml: "TOML",
+      md: "Markdown",
+      markdown: "Markdown",
+      py: "Python",
+      python: "Python",
+      dockerfile: "Dockerfile",
+      conf: "Config",
+      http: "HTTP",
+    };
+
+    const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
+    const checkIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+
     const codeBlocks = Array.from(document.querySelectorAll("pre"));
 
     for (const codeBlock of codeBlocks) {
+      if (codeBlock.closest(".code-block")) continue;
+
       const wrapper = document.createElement("div");
-      wrapper.style.position = "relative";
+      wrapper.className = "code-block";
 
-      const computedStyle = getComputedStyle(codeBlock);
-      const hasFileNameOffset =
-        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
+      // Extract filename from transformerFileName's injected <span> if present
+      const fileSpan = Array.from(codeBlock.children).find(
+        el => el.tagName === "SPAN"
+      );
+      let labelText = fileSpan?.textContent?.trim() ?? "";
+      if (fileSpan) {
+        fileSpan.remove();
+        codeBlock.classList.remove("mt-8", "pt-4.5", "rounded-tl-none");
+      }
 
-      const topClass = hasFileNameOffset
-        ? "top-(--file-name-offset)"
-        : "-top-3";
+      if (!labelText) {
+        const rawLang = (
+          codeBlock.getAttribute("data-language") || ""
+        ).toLowerCase();
+        labelText = langLabels[rawLang] || (rawLang ? rawLang.toUpperCase() : "Code");
+      }
+
+      const header = document.createElement("div");
+      header.className = "code-block-header";
+
+      const left = document.createElement("div");
+      left.className = "code-block-meta";
+
+      const dots = document.createElement("span");
+      dots.className = "code-block-dots";
+      dots.setAttribute("aria-hidden", "true");
+      dots.innerHTML = "<i></i><i></i><i></i>";
+
+      const langLabel = document.createElement("span");
+      langLabel.className = "code-block-lang";
+      langLabel.textContent = labelText;
+
+      left.append(dots, langLabel);
 
       const copyButton = document.createElement("button");
-      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
-      copyButton.innerHTML = copyButtonLabel;
+      copyButton.type = "button";
+      copyButton.className = "copy-code";
+      copyButton.innerHTML = `${copyIcon}<span>复制</span>`;
+
+      header.append(left, copyButton);
+
       codeBlock.setAttribute("tabindex", "0");
-      codeBlock.appendChild(copyButton);
+      codeBlock.parentNode?.insertBefore(wrapper, codeBlock);
+      wrapper.append(header, codeBlock);
 
-      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
-      wrapper.appendChild(codeBlock);
-
+      let resetTimer = 0;
       copyButton.addEventListener("click", async () => {
-        await copyCode(codeBlock, copyButton);
+        const code = codeBlock.querySelector("code");
+        const text = code?.innerText ?? "";
+        await navigator.clipboard.writeText(text);
+
+        copyButton.classList.add("is-copied");
+        copyButton.innerHTML = `${checkIcon}<span>已复制</span>`;
+
+        clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          copyButton.classList.remove("is-copied");
+          copyButton.innerHTML = `${copyIcon}<span>复制</span>`;
+        }, 1500);
       });
-    }
-
-    async function copyCode(block, button) {
-      const code = block.querySelector("code");
-      const text = code?.innerText;
-
-      await navigator.clipboard.writeText(text ?? "");
-
-      button.innerText = "Copied";
-
-      setTimeout(() => {
-        button.innerText = copyButtonLabel;
-      }, 700);
     }
   }
   attachCopyButtons();

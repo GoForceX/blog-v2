@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from "astro/types";
 import Socials from "./Socials.astro";
 import { useTranslations } from "@/i18n";
+import config from "@/config";
 
 type Props = {
   noMarginTop?: boolean;
@@ -21,10 +22,21 @@ const currentYear = new Date().getFullYear();
     class="border-border flex flex-col items-center justify-between border-t py-6 sm:flex-row-reverse sm:py-4"
   >
     <Socials />
-    <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row">
-      <span>{t.footer.copyright} &#169; {currentYear}</span>
+    <div
+      class="my-2 flex flex-col items-center gap-y-1 text-sm whitespace-nowrap sm:flex-row"
+    >
+      <span>
+        {t.footer.copyright} &#169; {currentYear} {config.site.author}
+      </span>
       <span class="hidden sm:inline">&nbsp;|&nbsp;</span>
-      <span>{t.footer.allRightsReserved}</span>
+      <a
+        href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans"
+        target="_blank"
+        rel="license noopener noreferrer"
+        class="hover:text-accent underline decoration-dashed underline-offset-4"
+      >
+        CC BY-NC 4.0
+      </a>
     </div>
   </div>
 </footer>

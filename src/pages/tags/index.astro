@@ -1,17 +1,31 @@
 ---
 import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconHash from "@/assets/icons/IconHash.svg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
-import Tag from "@/components/Tag.astro";
 import { getUniqueTags } from "@/utils/getUniqueTags";
+import { slugifyStr } from "@/utils/slugify";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
 const posts = await getCollection("posts", ({ data }) => !data.draft);
 const tags = getUniqueTags(posts);
+
+const tagCounts = new Map<string, number>();
+for (const post of posts) {
+  for (const rawTag of post.data.tags) {
+    const slug = slugifyStr(rawTag);
+    tagCounts.set(slug, (tagCounts.get(slug) ?? 0) + 1);
+  }
+}
+
+const sortedTags = [...tags]
+  .map(t => ({ ...t, count: tagCounts.get(t.tag) ?? 0 }))
+  .sort((a, b) => b.count - a.count || a.tagName.localeCompare(b.tagName));
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
@@ -23,8 +37,22 @@ const t = useTranslations(locale);
   <Breadcrumb />
 
   <Main pageTitle={t.pages.tagsTitle} pageDesc={t.pages.tagsDesc}>
-    <ul class="flex flex-wrap gap-6">
-      {tags.map(({ tag, tagName }) => <Tag {tag} {tagName} />)}
+    <ul class="flex flex-wrap gap-3">
+      {
+        sortedTags.map(({ tag, tagName, count }) => (
+          <li>
+            <a
+              href={getRelativeLocaleUrl(locale, `tags/${tag}/`)}
+              transition:name={tag}
+              class="bg-muted/30 border-border hover:border-accent hover:text-accent inline-flex items-center gap-1.5 rounded-md border px-3.5 py-1.5 text-base transition-colors"
+            >
+              <IconHash class="size-4 opacity-75" />
+              <span>{tagName}</span>
+              <span class="text-xs opacity-70">{count}</span>
+            </a>
+          </li>
+        ))
+      }
     </ul>
   </Main>
 

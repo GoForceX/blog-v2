@@ -37,8 +37,11 @@ const rssHref = getAssetPath("rss.xml");
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href={getAssetPath("favicon.svg")} />
-    <link rel="icon" href={getAssetPath("favicon.ico")} />
+    <link
+      rel="icon"
+      type="image/jpeg"
+      href={getAssetPath("upload/67143590.jpeg")}
+    />
     <link rel="canonical" href={canonicalURL} />
     <meta name="generator" content={Astro.generator} />
 
@@ -117,11 +120,15 @@ const rssHref = getAssetPath("rss.xml");
     <CustomHead {title} {description} />
   </head>
   <body
-    class="bg-background font-app text-foreground selection:bg-accent/75 selection:text-accent-foreground flex min-h-svh flex-col"
+    class="font-app text-foreground selection:bg-accent/75 selection:text-accent-foreground relative flex min-h-svh flex-col bg-transparent"
   >
+    <div class="site-bg" aria-hidden="true" transition:persist="bg-canvas">
+      <canvas id="bg-dots-canvas"></canvas>
+    </div>
     <slot />
     <script>
       import "@/scripts/theme";
+      import "@/scripts/dotGrid";
     </script>
     <CustomBodyEnd />
   </body>
