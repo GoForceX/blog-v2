@@ -23,6 +23,7 @@ import {
 import config from "./astro-paper.config";
 
 export default defineConfig({
+  output: "static",
   site: config.site.url,
   integrations: [
     mdx(),
