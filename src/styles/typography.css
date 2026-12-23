@@ -116,6 +116,12 @@
     pre {
       @apply focus-visible:outline-accent focus-visible:border-transparent focus-visible:outline-2 focus-visible:outline-dashed;
     }
+
+    .not-prose code {
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+    }
   }
 
   /* ===== Code Blocks & Syntax Highlighting ===== */
