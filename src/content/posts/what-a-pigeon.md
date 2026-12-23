@@ -3,7 +3,6 @@ title: "待更新文章小本本"
 author: "GoForceX"
 pubDatetime: 2025-01-03T16:31:17.904388539Z
 modDatetime: 2025-06-08T05:03:34.141653993Z
-featured: true
 draft: false
 tags:
   - "随笔"
