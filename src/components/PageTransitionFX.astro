@@ -1,0 +1,119 @@
+---
+// Direction-aware simultaneous slide-out / slide-in transition + top neon scan bar
+---
+
+<div transition:persist="page-fx" aria-hidden="true">
+  <div id="route-scan-bar" class="route-scan-bar"></div>
+  <div id="page-ghost-layer" class="page-ghost-layer"></div>
+</div>
+
+<script>
+  function normalizePath(pathname: string): string {
+    return pathname.replace(/\/+$/, "") || "/";
+  }
+
+  function getRouteRank(pathname: string): number {
+    const clean = normalizePath(pathname);
+    if (clean === "/") return 0;
+    if (clean === "/posts") return 1;
+    if (clean.startsWith("/posts/")) return 1.5;
+    if (clean === "/tags") return 2;
+    if (clean.startsWith("/tags/")) return 2.5;
+    if (clean === "/about") return 3;
+    if (clean === "/friends") return 4;
+    if (clean === "/archives") return 5;
+    if (clean === "/search") return 6;
+    return 3;
+  }
+
+  function triggerScanBar() {
+    const bar = document.getElementById("route-scan-bar");
+    if (!bar) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    bar.classList.remove("is-active");
+    void bar.offsetWidth;
+    bar.classList.add("is-active");
+  }
+
+  function setupPageTransitions() {
+    const win = window as unknown as {
+      __pageSlideBound?: boolean;
+      __slideDir?: "forward" | "backward";
+      __samePageNav?: boolean;
+    };
+    if (win.__pageSlideBound) return;
+    win.__pageSlideBound = true;
+    win.__slideDir = "forward";
+    win.__samePageNav = false;
+
+    document.addEventListener("astro:before-preparation", event => {
+      const ev = event as unknown as { from?: URL; to?: URL };
+      const fromPath = normalizePath(ev.from?.pathname ?? location.pathname);
+      const toPath = normalizePath(ev.to?.pathname ?? location.pathname);
+      win.__samePageNav = fromPath === toPath;
+      win.__slideDir =
+        getRouteRank(toPath) >= getRouteRank(fromPath) ? "forward" : "backward";
+    });
+
+    document.addEventListener("astro:before-swap", event => {
+      const ev = event as unknown as { newDocument: Document };
+      const dir = win.__slideDir ?? "forward";
+
+      if (
+        win.__samePageNav ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        ev.newDocument.documentElement.dataset.slideDir = "none";
+        return;
+      }
+
+      ev.newDocument.documentElement.dataset.slideDir = dir;
+
+      const oldMain = document.getElementById("main-content");
+      const ghostLayer = document.getElementById("page-ghost-layer");
+      if (!oldMain || !ghostLayer) return;
+
+      const rect = oldMain.getBoundingClientRect();
+      const ghost = oldMain.cloneNode(true) as HTMLElement;
+      ghost.removeAttribute("id");
+      for (const el of ghost.querySelectorAll(
+        "[id], [data-astro-transition-scope]"
+      )) {
+        el.removeAttribute("id");
+        el.removeAttribute("data-astro-transition-scope");
+      }
+
+      ghost.style.position = "fixed";
+      ghost.style.top = `${rect.top}px`;
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.margin = "0";
+      ghost.style.animation = "none";
+      ghost.style.pointerEvents = "none";
+
+      ghostLayer.replaceChildren(ghost);
+
+      const exitX = dir === "forward" ? "-56px" : "56px";
+      const anim = ghost.animate(
+        [
+          { opacity: 1, transform: "translateX(0)" },
+          { opacity: 0, transform: `translateX(${exitX})` },
+        ],
+        {
+          duration: 240,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "forwards",
+        }
+      );
+      anim.finished.then(() => ghost.remove()).catch(() => ghost.remove());
+    });
+
+    document.addEventListener("astro:page-load", () => {
+      if (win.__samePageNav) return;
+      triggerScanBar();
+    });
+  }
+
+  setupPageTransitions();
+  triggerScanBar();
+</script>

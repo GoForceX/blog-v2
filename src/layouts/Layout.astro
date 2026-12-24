@@ -7,6 +7,7 @@ import config from "@/config";
 import "@/styles/global.css";
 import CustomHead from "@/custom/Head.astro";
 import CustomBodyEnd from "@/custom/BodyEnd.astro";
+import PageTransitionFX from "@/components/PageTransitionFX.astro";
 
 type Props = {
   title?: string;
@@ -145,6 +146,7 @@ const rssHref = getAssetPath("rss.xml");
     <div class="site-bg" aria-hidden="true" transition:persist="bg-canvas">
       <canvas id="bg-dots-canvas"></canvas>
     </div>
+    <PageTransitionFX />
     <slot />
     <script>
       import "@/scripts/theme";
